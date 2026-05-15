@@ -1,0 +1,394 @@
+openapi: 3.0.3
+info:
+  title: Smile AI Crawler API
+  version: 1.0.0
+  description: 农产品市场数据分析与价格预测API
+paths:
+  /api/ai/price-prediction/:
+    post:
+      operationId: ai_price_prediction_create
+      description: 预测农产品价格
+      tags:
+      - ai
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                category:
+                  type: string
+                  description: 产品类别
+                addr:
+                  type: string
+                  description: 地址
+                product:
+                  type: string
+                  description: 产品名称
+                days_ahead:
+                  type: integer
+                  description: 预测天数
+                  default: 0
+              required:
+              - category
+              - addr
+              - product
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  predicted_price:
+                    type: number
+                    description: 预测价格
+                  category:
+                    type: string
+                    description: 产品类别
+                  addr:
+                    type: string
+                    description: 地址
+                  product:
+                    type: string
+                    description: 产品名称
+                  days_ahead:
+                    type: integer
+                    description: 预测天数
+                  historical_prices:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        price:
+                          type: string
+                          description: 价格
+                        date:
+                          type: string
+                          description: 日期
+                        release_time:
+                          type: string
+                          description: 发布时间
+                  message:
+                    type: string
+                    description: 消息
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+          description: ''
+  /api/ai/price-trend/:
+    get:
+      operationId: ai_price_trend_retrieve
+      description: 获取价格趋势数据
+      parameters:
+      - in: query
+        name: addr
+        schema:
+          type: string
+        description: 地址
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: 产品类别
+      - in: query
+        name: product
+        schema:
+          type: string
+        description: 产品名称
+      tags:
+      - ai
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  trend_data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          description: ID
+                        price:
+                          type: string
+                          description: 价格
+                        date:
+                          type: string
+                          description: 日期
+                        release_time:
+                          type: string
+                          description: 发布时间
+                        product:
+                          type: string
+                          description: 产品名称
+                        category:
+                          type: string
+                          description: 产品类别
+                        addr:
+                          type: string
+                          description: 地址
+                  statistics:
+                    type: object
+                    properties:
+                      average_price:
+                        type: number
+                        description: 平均价格
+                      min_price:
+                        type: number
+                        description: 最低价格
+                      max_price:
+                        type: number
+                        description: 最高价格
+                      total_records:
+                        type: integer
+                        description: 总记录数
+                  filters:
+                    type: object
+                    properties:
+                      category:
+                        type: string
+                        description: 产品类别
+                      addr:
+                        type: string
+                        description: 地址
+                      product:
+                        type: string
+                        description: 产品名称
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+          description: ''
+  /api/ai/train-model/:
+    post:
+      operationId: ai_train_model_create
+      description: 训练价格预测模型
+      tags:
+      - ai
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    description: 是否成功
+                  message:
+                    type: string
+                    description: 消息
+                  metrics:
+                    type: object
+                    properties:
+                      mse:
+                        type: number
+                        description: 均方误差
+                      r2_score:
+                        type: number
+                        description: R²分数
+                      train_samples:
+                        type: integer
+                        description: 训练样本数
+                      test_samples:
+                        type: integer
+                        description: 测试样本数
+          description: ''
+        '500':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  error:
+                    type: string
+          description: ''
+  /api/market-hall/:
+    get:
+      operationId: market_hall_list
+      description: |-
+        获取市场大厅数据列表
+        支持搜索和过滤功能
+      parameters:
+      - in: query
+        name: addr
+        schema:
+          type: string
+      - in: query
+        name: category
+        schema:
+          type: string
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - market-hall
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMarketHallList'
+          description: ''
+  /api/market-hall/{id}/:
+    get:
+      operationId: market_hall_retrieve
+      description: 获取单个市场大厅数据详情
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - market-hall
+      security:
+      - cookieAuth: []
+      - basicAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketHall'
+          description: ''
+components:
+  schemas:
+    MarketHall:
+      type: object
+      description: MarketHall 模型的序列化器
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        release_time:
+          type: string
+          title: 发布时间
+          maxLength: 100
+        category:
+          type: string
+          title: 类别
+          maxLength: 100
+        addr:
+          type: string
+          title: 地址
+          maxLength: 100
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: 价格
+        create_time:
+          type: string
+          format: date-time
+          title: 创建时间
+        product:
+          type: string
+          title: 产品
+          maxLength: 100
+      required:
+      - addr
+      - category
+      - create_time
+      - id
+      - price
+      - product
+      - release_time
+    PaginatedMarketHallList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MarketHall'
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
