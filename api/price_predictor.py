@@ -41,6 +41,12 @@ class PricePredictor:
         # 转换为DataFrame
         df = pd.DataFrame(list(records))
         
+        # 先过滤空值和无效价格
+        df = df[df['price'].notna() & (df['price'] > 0)]
+        
+        if len(df) < 10:
+            raise ValueError("数据量太少，无法训练模型")
+        
         # 数据预处理
         df['price'] = df['price'].astype(float)
         
@@ -51,15 +57,13 @@ class PricePredictor:
         
         # 使用LabelEncoder对分类变量进行编码
         categorical_columns = ['category', 'addr', 'product']
+        self.label_encoders = {}  # 每次训练前重新初始化
+        
         for col in categorical_columns:
-            if col not in self.label_encoders:
-                self.label_encoders[col] = LabelEncoder()
-                
-                # 处理未知标签
-                unique_values = df[col].astype(str).unique()
-                self.label_encoders[col].fit(unique_values)
-            
-            df[col + '_encoded'] = self.label_encoders[col].transform(df[col].astype(str))
+            self.label_encoders[col] = LabelEncoder()
+            df[col] = df[col].fillna('未知').astype(str)
+            self.label_encoders[col].fit(df[col].unique())
+            df[col + '_encoded'] = self.label_encoders[col].transform(df[col])
         
         # 选择特征列
         feature_columns = [

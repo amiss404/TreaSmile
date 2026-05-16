@@ -223,8 +223,8 @@ class PricePredictionView(APIView):
             
             historical_prices = [
                 {
-                    'price': str(record.price),
-                    'date': record.create_time.strftime('%Y-%m-%d'),
+                    'price': str(record.price) if record.price else '',
+                    'date': record.create_time.strftime('%Y-%m-%d') if record.create_time else '',
                     'release_time': str(record.release_time) if record.release_time else ''
                 }
                 for record in historical_data
@@ -422,8 +422,8 @@ class PriceTrendView(APIView):
                 
                 trend_data.append({
                     'id': record.id,
-                    'price': str(record.price),
-                    'date': record.create_time.strftime('%Y-%m-%d'),
+                    'price': str(record.price) if record.price else '',
+                    'date': record.create_time.strftime('%Y-%m-%d') if record.create_time else '',
                     'release_time': str(record.release_time) if record.release_time else '',
                     'product': record.product,
                     'category': record.category,
